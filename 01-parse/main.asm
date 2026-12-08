@@ -8,21 +8,49 @@ section .text
     global _start
 
 parse:
-    ; Допълнете тук
+    xor ebx, ebx
+.next_digit:
+    movzx eax, byte [rsi]
+    test al, al
+    jz .done
+
+    sub eax, '0'
+    imul rbx, rbx, 10
+    add rbx, rax
+    inc rsi
+    jmp .next_digit
+.done:
     ret
 
 print:
-    ; Поставете функцията print от задачата в час
+    mov rax, rbx
+    mov ecx, 10
+    lea rsi, [buffer + 20]
+    mov r8, rsi
+
+    ; Division produces the digits from right to left.
+.next_digit:
+    xor edx, edx
+    div rcx
+    add dl, '0'
+    dec rsi
+    mov [rsi], dl
+    test rax, rax
+    jnz .next_digit
+
+    mov rdx, r8
+    sub rdx, rsi
+    mov eax, 1                  ; write(stdout, rsi, rdx)
+    mov edi, 1
+    syscall
     ret
 
 _start:
-    mov rsi, number
+    lea rsi, [number]
     call parse
-
-    ; Добавете 1 към полученото число
-
+    inc rbx
     call print
 
-    mov rax, 60
-    mov rdi, 0
+    mov eax, 60                 ; exit(0)
+    xor edi, edi
     syscall
